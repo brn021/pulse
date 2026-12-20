@@ -92,6 +92,7 @@ button{font-family:inherit}
 .chip{padding:8px 11px;border-radius:20px;border:1px solid #2B2520;background:#0D0B09;color:#9C8E80;font-size:12px;font-weight:600;cursor:pointer}
 .chip.on{border-color:#C97D43;color:#C97D43;background:#C97D4318}
 .lnk{background:none;border:none;color:#9C8E80;font-size:12px;font-weight:600;cursor:pointer;padding:8px 0 0}
+.swap{display:block;min-height:44px;text-align:left;color:#E3A36F;padding:6px 0;font-size:13px}
 .bs{position:fixed;bottom:0;left:0;right:0;padding:10px 16px max(16px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#0D0B09 25%)}
 .bs button{display:block;width:100%;max-width:528px;margin:0 auto;padding:18px;border:none;border-radius:14px;color:#1A1613;font-size:18px;font-weight:800;cursor:pointer}
 .bs button:disabled{opacity:.6}
@@ -198,51 +199,67 @@ button.fstat{background:none;border:none;padding:0;color:inherit;text-align:left
    ═══════════════════════════════════════════════════════════ */
 const API_URL = "https://script.google.com/macros/s/AKfycbyz6p6Tvwb7qUCF4I4YI3p3OZ7nRB0aNpllo0RPVqXUtsckuSuRDxx_3zVyVB74dLBLxg/exec";
 
-/* ═══ PLAN v5 — Four training days ═══ */
-const PLAN_NAME = "Plan v5";
-const BLOCK_START = "2026-11-02";
+/* ═══ PLAN v6 — Four training days ═══ */
+const PLAN_NAME = "Plan v6";
+const BLOCK_START = "2026-12-21";
+const BLOCK_END = "2027-01-31";
+const LEG_EXTENSION = {n:"Leg Extension",sets:3,t:"10–15",defKg:46,rest:"90–120 s"};
+const LEG_CURL = {n:"Seated Leg Curl",sets:3,t:"10–15",defKg:46,rest:"90–120 s"};
+const EXERCISE_CHOICES = {
+  // Retained for in-progress v5 drafts only.
+  lowerChest:[
+    {n:"High-to-Low Cable Fly",sets:2,t:"10–15",choice:"lowerChest"},
+    {n:"Dips",sets:2,t:"6–12",assist:true,choice:"lowerChest",rest:"2–3 min"}
+  ],
+  grip:[
+    {n:"Pull-ups (close grip)",sets:3,t:"12",bw:true,rir:true,rest:"2–3 min",choice:"grip"},
+    {n:"Pull-ups (wider grip)",sets:3,t:"8",bw:true,rir:true,rest:"2–3 min",choice:"grip"}
+  ],
+  swing:[
+    {n:"KB Swing",sets:3,t:"12",oneKg:true,defKg:12,fixedLoad:true,choice:"swing",ref:"1 × 12 kg · two hands",rest:"until fully recovered"},
+    {n:"Glute Bridge",sets:3,t:"12",bw:true,choice:"swing",rest:"90–120 s"}
+  ],
+  saturday:[
+    {n:"Seated Machine Tricep Dip",sets:2,t:"10–15",rest:"90–120 s",ref:"Optional",choice:"saturday"},
+    {...LEG_EXTENSION,sets:2,maxSets:3,choice:"saturday",ref:"Missed Gym C · add set 3 if ready"}
+  ]
+};
 const PLAN = {
-  "Gym A": {type:"gym", c:"#C97D43", day:"Sat", sub:"Chest · Shoulders · Triceps · Calves", cue:"Choose cables or chest dips. Skip machine dips if triceps are already tired.", ex:[
+  "Gym A": {type:"gym", c:"#C97D43", day:"Sat", sub:"Chest · Shoulders · Triceps · Calves", cue:"Allow 80–90 min. Keep chest dips. Skip machine dips if tired, or switch them to leg extensions if you missed Gym C.", ex:[
     {n:"Incline Chest Press (Neutral Grip)",sets:3,t:"8–12",rest:"2–3 min"},
     {n:"Machine Chest Press",sets:2,t:"8–12",rest:"2–3 min"},
-    {n:"Chest Fly Machine",sets:2,t:"10–15",defKg:46},
-    {n:"High-to-Low Cable Fly",sets:2,t:"10–15",choice:"lowerChest"},
-    {n:"Shoulder Press Machine",sets:2,t:"8–12",rest:"2–3 min"},
-    {n:"Lateral Raises",sets:3,t:"12–20",defKg:7},
-    {n:"Seated Machine Tricep Dip",sets:2,t:"10–15"},
-    {n:"Tricep Pushdown",sets:2,t:"10–15",defKg:18},
-    {n:"Seated Calf Raise",sets:3,t:"10–15",defKg:40}
+    {n:"Chest Fly Machine",sets:2,t:"10–15",defKg:46,rest:"90–120 s"},
+    {n:"Dips",sets:2,t:"6–12",bw:true,rest:"2–3 min",ref:"Chest · body weight",aka:["Chest dips","Dips (body weight)"]},
+    {n:"Shoulder Press Machine",sets:2,t:"8–12",rest:"2–3 min",aka:["Machine Shoulder Press","Shoulder press"]},
+    {n:"Lateral Raises",sets:3,t:"12–20",defKg:7,rest:"90–120 s",aka:["Cable Lateral Raises","Shoulder lateral raise","Lateral raise"]},
+    EXERCISE_CHOICES.saturday[0],
+    {n:"Tricep Pushdown",sets:2,t:"10–15",defKg:18,rest:"90–120 s",aka:["Tricep pushdown"]},
+    {n:"Seated Calf Raise",sets:3,t:"10–15",defKg:40,rest:"90 s"}
   ]},
-  "Gym B": {type:"gym",c:"#C97D43",day:"Sun",sub:"Back · Rear delts · Biceps · Calves",cue:"Keep calves lighter than Saturday. Alternate incline and hammer curls if needed.",ex:[
+  "Gym B": {type:"gym",c:"#C97D43",day:"Sun",sub:"Back · Rear delts · Biceps · Calves",cue:"Allow 75–90 min. Keep calves lighter than Saturday. If you missed Gym C, add leg curls after rows and skip hammer curls if short on time.",ex:[
     {n:"Lat pull down (supinated grip)",sets:3,t:"8–12",defKg:39,rest:"2–3 min"},
     {n:"Plate-Loaded Row",sets:3,t:"10–15",defKg:35,rest:"2–3 min",aka:["Plate loaded row"]},
-    {n:"Seated Row",sets:2,t:"10–15",defKg:53,aka:["Seated row"]},
-    {n:"Reverse Pec Deck",sets:3,t:"12–15",defKg:18,aka:["Rear delt - on pec fly machine","Reverse pec fly (shoulder/back)","Rear Delt"]},
-    {n:"Preacher Curl",sets:2,t:"8–12"},
-    {n:"Incline Curls",sets:2,t:"8–12"},
-    {n:"Hammer Curl",sets:1,maxSets:2,t:"10–15"},
-    {n:"Seated Calf Raise",sets:2,t:"12–20",ref:"Lighter, controlled sets"}
+    {n:"Seated Row",sets:2,t:"10–15",defKg:53,rest:"2–3 min",aka:["Seated row"]},
+    {n:"Reverse Pec Deck",sets:3,t:"12–15",defKg:18,rest:"90–120 s",aka:["Rear delt - on pec fly machine","Reverse pec fly (shoulder/back)","Rear Delt"]},
+    {n:"Preacher Curl",sets:2,t:"8–12",rest:"90–120 s",aka:["Preacher curl"]},
+    {n:"Incline Curls",sets:2,t:"8–12",rest:"90–120 s",aka:["Inclined curl","Incline bicep curl","Bicep curl (inclined)"]},
+    {n:"Hammer Curl",sets:1,maxSets:2,t:"10–15",rest:"90–120 s"},
+    {n:"Seated Calf Raise",sets:2,t:"12–20",rest:"90 s",ref:"Lighter, controlled sets"}
   ]},
-  "Gym C": {type:"gym",c:"#C97D43",day:"Wed",sub:"Legs · Calves · Abs",ex:[
-    {n:"Leg Extension",sets:3,t:"10–15",defKg:46},
-    {n:"Seated Leg Curl",sets:3,t:"10–15",defKg:46},
-    {n:"Seated Calf Raise",sets:3,t:"10–15",defKg:40},
-    {n:"Ab Machine (Gymleco 370)",sets:2,maxSets:3,t:"12–15"}
+  "Gym C": {type:"gym",c:"#C97D43",day:"Wed",sub:"Legs · Chest · Calves · Abs",cue:"Allow 55–75 min. Returning to legs? Start with two sets of extensions and curls. Leave 2–3 reps in reserve for Thursday. Keep the crunch light and controlled.",sources:[{label:"Standing rope cable crunch",url:"https://www.instagram.com/reel/DhEBJVUtmUr/"}],ex:[
+    LEG_EXTENSION,
+    LEG_CURL,
+    {n:"High-to-Low Cable Fly",sets:2,t:"10–15",rest:"90–120 s"},
+    {n:"Hip Abduction Machine",sets:2,t:"15–20",rest:"90–120 s"},
+    {n:"Seated Calf Raise",sets:3,t:"10–15",defKg:40,rest:"90 s"},
+    {n:"Standing Rope Cable Crunch",sets:2,t:"10–15",rest:"90 s",ref:"Face away from the high pulley · comfortable range"}
   ]},
-  "Home Training": {type:"home",c:"#C97D43",day:"Thu · Fri fallback",sub:"Pull-ups + kettlebells",cue:"Pull-ups first, then 2 circuit rounds as a starting point. Add a third round only if wanted. Keep effort moderate before the weekend.",sources:[{label:"Circuit reference",url:"https://www.instagram.com/reel/Dbx6-54PHRP/"},{label:"Kneeling Pullover",url:"https://www.facebook.com/share/r/19uc7NRmTV/"}],ex:[
-    {n:"Pull-ups",sets:3,t:"~2 reps in reserve",bw:true,rir:true,rest:"2–3 min"},
-    {n:"KB Swing",sets:2,maxSets:3,t:"15",oneKg:true,defKg:12,fixedLoad:true},
-    {n:"KB Squat + Press",sets:2,maxSets:3,t:"12",oneKg:true,defKg:24,press:true,pressDefault:3,aka:["KB Squat + Shoulder Press"]},
-    {n:"KB Biceps Curl",sets:2,maxSets:3,t:"30",oneKg:true,defKg:12},
-    {n:"Kneeling Pullover",sets:2,maxSets:3,t:"15",oneKg:true,defKg:12},
-    {n:"Over Shoulder Toss",sets:2,maxSets:3,t:"12 / side",oneKg:true,defKg:12,fixedLoad:true},
-    {n:"KB Front Raise + Curl",sets:2,maxSets:3,t:"12",oneKg:true,defKg:12}
+  "Home Training": {type:"home",c:"#C97D43",day:"Thu",sub:"Swings · Pull-ups · Squat + press",cue:"Fixed Thursday · 30–40 min. Finish all sets of each exercise before moving on. Use bridges if avoiding swings. Choose one pull-up grip. Stand tall before each press.",ex:[
+    EXERCISE_CHOICES.swing[0],
+    EXERCISE_CHOICES.grip[0],
+    {n:"KB Squat + Press",sets:3,t:"12",oneKg:true,defKg:24,press:true,pressDefault:3,rest:"2–3 min",ref:"2 × 12 kg · press on every rep",aka:["KB Squat + Shoulder Press","Ktbell squat into shoulder press"]}
   ]}
 };
-const EXERCISE_CHOICES = {lowerChest:[
-  {n:"High-to-Low Cable Fly",sets:2,t:"10–15",choice:"lowerChest"},
-  {n:"Dips",sets:2,t:"6–12",assist:true,choice:"lowerChest",rest:"2–3 min"}
-]};
 // Legacy templates remain available only to resume existing local drafts.
 const LEGACY_PLAN = {
   "Home Squat+Press": { type:"home", c:"#C97D43", day:"Tue · Thu · Sat", sub:"2×12kg KB · 3 sets",
@@ -372,7 +389,14 @@ function weekPlan(){
   items.forEach((x,k)=>{ x.n=k+1; x.next=x===next; });
   return {items,next};
 }
-function blockWeek(){ return Math.floor(daysBetween(weekStart(BLOCK_START),today())/7)+1; }
+// The six-week block runs Monday to Sunday. Keep the existing Sunday keys for moves/skips.
+function blockLabel(date=today()){
+  if(date<BLOCK_START) return "Starts "+fd(BLOCK_START);
+  if(date>BLOCK_END) return "Block complete · Review";
+  const week=Math.floor(daysBetween(BLOCK_START,date)/7)+1;
+  const total=Math.floor(daysBetween(BLOCK_START,BLOCK_END)/7)+1;
+  return "Week "+week+" of "+total;
+}
 function weights(){ return DATA.weight.map(r=>({d:String(r.Date).slice(0,10),kg:num(r.Weight_kg),waist:num(r.Waist_cm)})).sort((a,b)=>a.d.localeCompare(b.d)); }
 function avg7(){
   const t=today(), from=addDays(t,-6);
@@ -425,9 +449,10 @@ function newSession(w){
 /* ── EDIT A SAVED SESSION ── turns it back into an editable draft */
 function sessionToDraft(S){
   const idx=SESSIONS.findIndex(s=>s.id===S.id), end=idx<0?SESSIONS.length:idx;
-  const planEx=PLAN[S.workout]?.ex||[];
   // current-plan sessions also show the plan's unlogged exercises, so a forgotten one can be filled in
   const current=S.date>=BLOCK_START&&ACTIVE_WORKOUTS.includes(S.workout);
+  // Keep the original names, per-set loads and notes for earlier blocks.
+  const planEx=current?PLAN[S.workout].ex:[];
   const matches=(o,n)=>o.n===n||(o.aka||[]).includes(n);
   const used=new Set();
   const findSaved=def=>{
@@ -555,7 +580,7 @@ function renderMenu(){
 
 function renderWeek(items,drafts){
   const dn=items.filter(x=>x.done).length, sk=items.filter(x=>x.skipped).length, N=items.length;
-  let h=`<div class="wk"><div class="wkh"><span class="lbl">This week</span><span class="wkn">Week ${Math.max(1,blockWeek())}</span></div>`;
+  let h=`<div class="wk"><div class="wkh"><span class="lbl">This week</span><span class="wkn">${blockLabel()}</span></div>`;
   h+=`<div class="seg">${items.map((x,k)=>`<i class="${k<dn?"d":k<dn+sk?"s":""}"></i>`).join("")}</div>`;
   h+=`<div class="wkc">${dn} of ${N} done${sk?` · ${sk} skipped`:""}${dn+sk===N?" · week covered":""}</div>`;
   items.forEach(x=>{
@@ -602,12 +627,16 @@ function renderPlan(){
   [0,1,2,3,4,5,6].forEach(d=>{
     h+=`<div class="went"><span class="mt">${DAYN[d]}</span><span style="text-align:right;font-weight:600">${WEEK[d].length?WEEK[d].map(w=>`<span style="color:${PLAN[w].c}">${w}</span>`).join("<br>"):'<span class="dm">rest</span>'}</span></div>`;
   });
-  h+=`<div class="banner">Thursday is the home session; Friday is a fallback. Keep 1–3 reps in reserve. Increase load after reaching the top of the rep range with good form.</div>`;
+  h+=`<div class="banner"><strong>${fd(BLOCK_START)} – ${fd(BLOCK_END)} ${BLOCK_END.slice(0,4)} · Review in February</strong><br>Allow up to 90 min at the gym. Keep 1–2 reps in reserve. Increase load once all sets reach the top of the range with good form. Use the weekly menu to move or skip sessions during the holidays.</div>`;
   ACTIVE_WORKOUTS.forEach(n=>{ const P=PLAN[n];
     h+=`<p class="lb" style="color:${P.c}">${n} · ${P.day}</p><div class="ec">`;
     if(P.cue) h+=`<details class="cue"><summary>Session notes</summary>${esc(P.cue)}</details>`;
     if(P.sources) h+=sourceLinks(P);
-    P.ex.forEach(e=>{ h+=`<div style="display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:14px"><span>${e.n}</span><span class="mt" style="text-align:right">${e.sets?e.sets+(e.maxSets&&e.maxSets>e.sets?"(+"+(e.maxSets-e.sets)+")":"")+"×":"optional · "}${e.t}${e.ref?"<br><span style='font-size:11px'>"+esc(e.ref)+"</span>":""}</span></div>`; });
+    P.ex.forEach(e=>{
+      const sets=e.sets+(e.maxSets>e.sets?"–"+e.maxSets:"")+"×"+e.t;
+      const grip=e.choice==="grip";
+      h+=`<div style="display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:14px"><span>${grip?"Pull-ups":e.n}</span><span class="mt" style="text-align:right">${grip?"3×12 close or 3×8 wider":sets}${e.ref?"<br><span style='font-size:11px'>"+esc(e.ref)+"</span>":""}</span></div>`;
+    });
     h+=`</div>`;
   });
   h+=`</div>`;
@@ -618,14 +647,20 @@ function sourceLinks(P){
   return `<details class="cue"><summary>References</summary>${P.sources.map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline">${esc(x.label)}</a>`).join(" · ")}</details>`;
 }
 
+function otherChoice(e){
+  return EXERCISE_CHOICES[e.choice]?.find(o=>o.n!==e.n);
+}
+function canAddLegCurl(){
+  return CUR.wk==="Gym B"&&!CUR.editId&&CUR.planVersion===PLAN_NAME&&!CUR.ex.some(e=>e.n===LEG_CURL.n);
+}
 function renderSession(){
   const P=PLAN[CUR.wk]||{c:"#C97D43",cue:""}, c=P.c;
-  const isSat=parseD(today()).getDay()===6;
+  const showNotes=CUR.planVersion===PLAN_NAME&&(!CUR.editId||CUR.date>=BLOCK_START);
   let h=`<div class="sp"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
     <button class="bb" style="margin:0" onclick="menu()">← menu</button>
     <h2 style="font-size:20px;font-weight:800;color:${c}">${esc(CUR.wk)}</h2><div style="width:48px"></div></div>`;
-  if(P.cue) h+=`<details class="cue"><summary>Session notes</summary>${esc(P.cue)}</details>`;
-    if(P.sources) h+=sourceLinks(P);
+  if(showNotes&&P.cue) h+=`<details class="cue"><summary>Session notes</summary>${esc(P.cue)}</details>`;
+  if(showNotes&&P.sources) h+=sourceLinks(P);
   const ED=!!CUR.editId;
   if(CUR.op) h+=`<div class="banner err">The last save couldn't be confirmed. Save checks the Sheet before sending again, so it won't be saved twice.</div>`;
   if(ED) h+=`<div class="banner">Editing the saved session from ${fd(CUR.date)}. Saving replaces it. Leave reps empty for anything you didn't do.</div>`;
@@ -635,15 +670,19 @@ function renderSession(){
   }
 
   CUR.ex.forEach((e,ei)=>{
-    const L=lastEx(e.n,e.aka);
+    const alt=otherChoice(e);
+    const previous=lastEx(e.n,e.aka);
+    // Unlabelled pull-ups are a reference only, never a target for either grip.
+    const L=previous||(e.choice==="grip"&&lastEx("Pull-ups",["Pull up"]));
     const lastTxt=L?L.ex.sets.map((s,i)=>`S${i+1}: ${esc(setStr(L.ex,s))}${/30s work/.test(s.note||"")?" · timed set (30s)":""}`).join("<br>"):"";
     h+=`<div class="ec" style="border-left:3px solid ${c}55">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
       <div style="flex:1"><div style="font-size:15px;font-weight:700">${esc(e.n)}${e.added?` <span style="font-size:10px;color:${c}">• extra</span>`:""}</div>
       <div style="font-size:11px;margin-top:2px" class="mt">${e.ps?e.ps+"×":"Optional · "}${e.t||"?"}${e.assist?" · kg assistance":e.oneKg?" · kg total":""}${e.fixedLoad?" · fixed target":""}</div>
-      ${e.choice?`<button class="lnk" onclick="chooseExercise(${ei})">Switch to ${e.n==="Dips"?"cables":"dips"}</button>`:""}
-      ${e.rest?`<div style="font-size:11px;margin-top:2px;color:#6E6257">Rest ${esc(e.rest)} between sets</div>`:""}
-      ${L?`<div style="font-size:15px;font-weight:700;line-height:1.6;margin-top:10px;padding:10px;background:#26201A;border-radius:8px;color:#E8D5BD">Previous · ${shortD(L.date)}<br>${lastTxt}</div>`:`<div class="mt" style="font-size:14px;margin-top:8px">No previous performance recorded</div>`}</div>
+      ${e.ref?`<div class="mt" style="font-size:12px;margin-top:3px">${esc(e.ref)}</div>`:""}
+      ${e.rest?`<div class="mt" style="font-size:12px;margin-top:3px">Rest ${esc(e.rest)} between sets</div>`:""}
+      ${alt?`<button class="lnk swap" onclick="chooseExercise(${ei})">${alt.n===LEG_EXTENSION.n?"Missed Gym C? ":""}Switch to ${esc(alt.n)} · ${alt.sets}×${alt.t}</button>`:""}
+      ${L?`<div style="font-size:15px;font-weight:700;line-height:1.6;margin-top:10px;padding:10px;background:#26201A;border-radius:8px;color:#E8D5BD">Previous · ${shortD(L.date)}${previous?"":" · grip unspecified"}<br>${lastTxt}</div>`:`<div class="mt" style="font-size:14px;margin-top:8px">No previous performance recorded</div>`}</div>
       ${e.added||ED?`<button class="brm" onclick="rmEx(${ei})">✕</button>`:""}</div>`;
     if(e.oneKg&&e.sets.length){
       h+=`<div class="row" style="margin-top:10px"><span class="mt" style="font-size:12px;flex:0 0 auto">Load</span><input type="number" inputmode="decimal" class="inp ikg" style="height:42px;font-size:17px;flex:0 0 90px" value="${esc(e.kg)}" oninput="upEx(${ei},'kg',this.value)"><span class="mt" style="font-size:12px">kg total</span></div>`;
@@ -672,6 +711,7 @@ function renderSession(){
     if(e.sets.length<MAX_SETS) h+=`<button class="baddset" onclick="addSet(${ei})" aria-label="Add ${unit} ${e.sets.length+1} to ${esc(e.n)}">${!ED&&e.ps===0&&!e.sets.length?"+ Start this exercise":`+ ${unit[0].toUpperCase()+unit.slice(1)} ${e.sets.length+1}`}</button>`;
     if(canRm) h+=`<button class="brmset" onclick="rmSet(${ei})" aria-label="Remove the last ${unit} of ${esc(e.n)}">Remove last</button>`;
     h+=`<button class="bnote" onclick="noteEx(${ei})">${e.note?"Notes":"+ note"}</button></div></div>`;
+    if(e.n==="Seated Row"&&canAddLegCurl()) h+=`<button class="badd" onclick="addLegCurl()">Missed Gym C? Add Seated Leg Curl</button>`;
   });
   h+=`<button class="badd" onclick="askAddEx()">+ Add exercise</button>`;
   if(ED) h+=`<button class="bg" style="margin:0 0 10px" onclick="askDiscardEdit('${CUR.editId}')">Cancel changes</button>`;
@@ -1106,14 +1146,21 @@ window.toggleSkip=function(w){
   else apply();
   R();
 };
+window.addLegCurl=function(){
+  if(!canAddLegCurl()) return;
+  const after=CUR.ex.findIndex(e=>e.n==="Seated Row");
+  if(after<0) return;
+  CUR.ex.splice(after+1,0,newExercise({...LEG_CURL,sets:2,maxSets:3,added:true,ref:"Add set 3 if ready"}));
+  saveCur(); R();
+};
 window.chooseExercise=function(ei){
   const e=CUR.ex[ei], options=EXERCISE_CHOICES[e.choice];
-  if(!options) return;
-  const next=options.find(x=>x.n!==e.n);
+  const next=otherChoice(e);
+  if(!next) return;
   const apply=()=>{CUR.ex[ei]=newExercise(next);saveCur();};
   const base=newExercise(options.find(x=>x.n===e.n));
   const changedWeight=e.kg!==base.kg||e.sets.some((s,i)=>String(s.kg)!==String(base.sets[i]?.kg??""));
-  if(changedWeight||e.note||e.sets.some(s=>s.reps!==""||s.rir!==""||s.time!=="")){
+  if(changedWeight||e.note||e.sets.length!==base.sets.length||e.sets.some(s=>s.reps!==""||s.rir!==""||s.time!==""||s.extra?.length)){
     MODAL={title:"Switch exercise?",msg:"Entered sets and notes for this exercise will be replaced. Other exercises are kept.",ok:"Switch",cb:apply};
   }else apply();
   R();

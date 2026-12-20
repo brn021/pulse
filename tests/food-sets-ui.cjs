@@ -47,6 +47,42 @@ async function open(viewport) {
 }
 const big = async locator => (await locator.evaluateAll(es => es.map(e => { const r = e.getBoundingClientRect(); return r.width >= 44 && r.height >= 44; }))).every(Boolean);
 
+async function planCase(viewport) {
+  const { context, page, posts, errors } = await open(viewport);
+  await page.clock.setFixedTime(new Date('2027-01-28T15:00:00Z'));
+  await page.evaluate(() => menu());
+  assert.equal(await page.textContent('.phase'), 'Plan v6');
+  assert.equal(await page.textContent('.wkn'), 'Week 6 of 6');
+  const click = name => page.getByRole('button', { name }).click();
+  const fits = async () => assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+  await click('View the full plan');
+  await fits();
+  await click('← back');
+  await page.evaluate(() => go('Home Training'));
+  await click(/Switch to Pull-ups \(wider grip\)/);
+  await fits();
+  const grip = page.locator('.ec').nth(1);
+  await grip.locator('input').first().fill('7');
+  await click(/Switch to Pull-ups \(close grip\)/);
+  await click('Cancel');
+  await page.reload();
+  await page.waitForSelector('.wk');
+  await page.evaluate(() => go('Home Training'));
+  assert.equal(await grip.locator('input').first().inputValue(), '7');
+  assert.match(await grip.textContent(), /wider grip/);
+  await page.evaluate(() => go('Gym A'));
+  await click(/Switch to Leg Extension/);
+  assert.equal(await page.locator('.ec').filter({ hasText: 'Leg Extension' }).count(), 1);
+  await fits();
+  await page.evaluate(() => go('Gym B'));
+  await click(/Add Seated Leg Curl/);
+  assert.match(await page.locator('.ec').nth(3).textContent(), /Seated Leg Curl/);
+  await fits();
+  assert.deepEqual(posts, []);
+  assert.deepEqual(errors, []);
+  await context.close();
+}
+
 async function setsCase(viewport) {
   const { context, page, posts, errors } = await open(viewport);
   // Every exercise of every active workout offers one more set.
@@ -143,6 +179,7 @@ async function foodCase(viewport) {
   browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
   try {
     for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 568 }, { width: 1280, height: 800 }]) {
+      await planCase(viewport);
       await setsCase(viewport);
       await foodCase(viewport);
       console.log(`PASS: ${viewport.width}px + set on every exercise (copy load, last reps, remove extra only, cap 10, draft reload, empty sets skipped) and food screen (summary, meals, add again list, item sheet Close/Escape, remove cancel/confirm, add again, day nav, no overflow).`);
